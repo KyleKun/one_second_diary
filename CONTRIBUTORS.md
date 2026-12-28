@@ -9,6 +9,7 @@
 - David Coker (@daoxve)
 - Adrasteon (@AdrasteonDev)
 - Terence (@TerenceAbigail)
+- Rupert (@fildon)
 
 ## Testing & Feedback
 - Augusto Vesco
