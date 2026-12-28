@@ -59,6 +59,9 @@ class _RecordingPageState extends State<RecordingPage>
   // Create a Stopwatch to track elapsed recording time
   Stopwatch stopwatch = Stopwatch();
 
+  // Updates the elapsed time and stops the recording when the time is up
+  StreamSubscription<void>? _recordingTicker;
+
   DeviceOrientation currentOrientation = DeviceOrientation.portraitUp;
   bool lockOrientation = false;
   DateTime timeOfLastChange = DateTime.now();
@@ -99,6 +102,7 @@ class _RecordingPageState extends State<RecordingPage>
     stopwatch.stop();
     stopwatch.reset();
     _timer?.cancel();
+    _recordingTicker?.cancel();
     if (_controllerCreated) _cameraController.dispose();
     super.dispose();
   }
@@ -607,8 +611,8 @@ class _RecordingPageState extends State<RecordingPage>
 
       await _cameraController.startVideoRecording();
 
-      // Don't ask me
-      Stream.periodic(const Duration(milliseconds: 200)).listen((_) async {
+      const tick = Duration(milliseconds: 200);
+      _recordingTicker = Stream<void>.periodic(tick).listen((_) async {
         if (mounted)
           setState(() {
             elapsedSeconds =
@@ -620,6 +624,10 @@ class _RecordingPageState extends State<RecordingPage>
                 : '0${stopwatch.elapsed.inSeconds}';
           });
         if (stopwatch.elapsed.inMilliseconds >= milliseconds + 1000) {
+          // Stop only once: a second stopVideoRecording() call while the first
+          // is still finalizing never completes, and swallows the start event
+          // of the next recording.
+          _recordingTicker?.cancel();
           final file = await _cameraController.stopVideoRecording();
           Utils.logInfo('${logTag}Video recorded to ${file.path}');
           setState(() {

@@ -1,3 +1,6 @@
+## Unreleased
+- Fixed a second recording never starting until the app was closed and reopened
+
 ## v1.7.5 - 10/2026
 - Fixed "Add photo as video" always failing for HEIC photos (e.g. photos from iPhones or received in messages); they're now converted before being turned into a video
 - Videos can now be saved on devices where the preview can't play them: the page says the preview isn't available and lets you choose how many seconds to keep from the start
